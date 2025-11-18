@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد تحلیل طلا و نقره | Economali</title>
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+            --gold-accent: #d4af37;
+            --silver-accent: #a0a0a0;
+            --brand-color: #111827;
+            --brand-hover: #374151;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            box-sizing: border-box;
+        }
+        
+        /* استایل کانتینر اصلی */
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 40px; /* فاصله بین بخش طلا و نقره */
+        }
+
+        /* استایل هر بخش (طلا یا نقره) */
+        .section-container {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 15px;
+            align-items: start;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            grid-column: 1 / -1;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gold-theme .section-header { color: #b48ead; border-bottom-color: var(--gold-accent); }
+        .silver-theme .section-header { color: #596677; border-bottom-color: var(--silver-accent); }
+
+        .sidebar {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .main-content {
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 1rem;
+            color: #4b5563;
+            margin-bottom: 15px;
+            margin-top: 0;
+            font-weight: 700;
+        }
+
+        .input-group { margin-bottom: 12px; }
+        
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #374151;
+        }
+        
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background-color: #fff;
+        }
+
+        /* دکمه‌ها با رنگ‌های متفاوت */
+        button {
+            width: 100%;
+            padding: 10px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        button:active { transform: translateY(2px); }
+
+        .btn-gold { background-color: #b8860b; }
+        .btn-gold:hover { background-color: #d4af37; }
+
+        .btn-silver { background-color: #556677; }
+        .btn-silver:hover { background-color: #778899; }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.85rem;
+            min-width: auto;
+        }
+
+        th, td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            border-left: 1px solid #eee; 
+        }
+        th:last-child, td:last-child { border-left: none; }
+
+        th {
+            color: white;
+            font-weight: 500;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+            font-size: 0.8rem;
+        }
+        
+        .gold-theme th { background-color: #b8860b; }
+        .silver-theme th { background-color: #556677; }
+
+        .row-header {
+            color: white;
+            font-weight: bold;
+            position: sticky;
+            right: 0;
+            z-index: 5;
+            white-space: nowrap;
+            font-size: 0.8rem;
+        }
+
+        .gold-theme .row-header { background-color: #daa520; }
+        .silver-theme .row-header { background-color: #90a4ae; }
+        
+        .formula-info {
+            font-size: 0.75em;
+            color: #6b7280;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            border: 1px dashed #d1d5db;
+        }
+
+        /* هیت‌مپ مشترک */
+        .heatmap-low { background-color: #ecfdf5; color: #047857; } 
+        .heatmap-mid-low { background-color: #fefce8; color: #b45309; }
+        .heatmap-mid-high { background-color: #ffedd5; color: #c2410c; }
+        .heatmap-high { background-color: #fef2f2; color: #b91c1c; }
+
+        .result-cell {
+            font-family: 'Courier New', Courier, monospace; 
+            font-weight: 600;
+            cursor: default;
+            white-space: nowrap;
+        }
+        .result-cell:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            z-index: 20;
+            position: relative;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .section-container { 
+                grid-template-columns: 1fr; 
+                gap: 20px;
+            }
+            .sidebar { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+
+    <div class="section-container gold-theme">
+        <div class="section-header">🟡 تحلیل قیمت طلا (یک گرم ۱۸ عیار)</div>
+        
+        <div class="sidebar">
+            <h2>⚙️ تنظیمات طلا</h2>
+            <div class="input-group">
+                <label>💰 قیمت پایه انس طلا ($):</label>
+                <input type="number" id="g_baseOunce" value="4000">
+            </div>
+            <div class="input-group">
+                <label>📊 گام نوسان انس ($):</label>
+                <input type="number" id="g_stepOunce" value="50">
+            </div>
+            <hr style="border-color: #eee; margin: 15px 0;">
+            <div class="input-group">
+                <label>💵 قیمت پایه دلار (تومان):</label>
+                <input type="number" id="g_baseDollar" value="100000">
+            </div>
+            <div class="input-group">
+                <label>📈 گام نوسان دلار:</label>
+                <input type="number" id="g_stepDollar" value="3000">
+            </div>
+            <button class="btn-gold" onclick="generateGoldTable()">🔄 محاسبه طلا</button>
+            <div class="formula-info">
+                <strong>فرمول:</strong> (انس × دلار ÷ ۳۱.۱۰۳) × ۰.۷۵۰
+                <br>نمایش به میلیون تومان
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="table-wrapper">
+                <div id="goldTableContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-container silver-theme">
+        <div class="section-header">⚪ تحلیل قیمت نقره (شمش ۱ کیلوگرم)</div>
+        
+        <div class="sidebar">
+            <h2>⚙️ تنظیمات نقره</h2>
+            <div class="input-group">
+                <label>💰 قیمت پایه انس نقره ($):</label>
+                <input type="number" id="s_baseOunce" value="50"> </div>
+            <div class="input-group">
+                <label>📊 گام نوسان انس ($):</label>
+                <input type="number" id="s_stepOunce" value="1"> </div>
+            <hr style="border-color: #eee; margin: 15px 0;">
+            <div class="input-group">
+                <label>💵 قیمت پایه دلار (تومان):</label>
+                <input type="number" id="s_baseDollar" value="100000">
+            </div>
+            <div class="input-group">
+                <label>📈 گام نوسان دلار:</label>
+                <input type="number" id="s_stepDollar" value="3000">
+            </div>
+            <button class="btn-silver" onclick="generateSilverTable()">🔄 محاسبه نقره</button>
+            <div class="formula-info">
+                <strong>فرمول:</strong> (انس × ۳۲.۱۵۰۷) × دلار
+                <br>نمایش به میلیون تومان
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="table-wrapper">
+                <div id="silverTableContainer"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div style="text-align:center; margin-top:30px; color:#9ca3af; font-size:0.8rem;">
+    Powered by Economali Analysis Tools © 2025
+</div>
+
+<script>
+    // توابع کمکی مشترک
+    function formatNumber(num) {
+        return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    function formatMillion(num) {
+        return (num / 1000000).toFixed(3);
+    }
+
+    function getColorClass(value, min, max) {
+        const range = max - min;
+        const percent = (value - min) / range;
+        if (percent < 0.25) return 'heatmap-low';
+        if (percent < 0.5) return 'heatmap-mid-low';
+        if (percent < 0.75) return 'heatmap-mid-high';
+        return 'heatmap-high';
+    }
+
+    // ==================== منطق محاسبات طلا ====================
+    const OUNCE_TO_GRAM_GOLD = 31.1034768;
+    const GOLD_KARAT_FACTOR = 750 / 999.9; 
+
+    function generateGoldTable() {
+        const baseOunce = parseFloat(document.getElementById('g_baseOunce').value);
+        const stepOunce = parseFloat(document.getElementById('g_stepOunce').value);
+        const baseDollar = parseFloat(document.getElementById('g_baseDollar').value);
+        const stepDollar = parseFloat(document.getElementById('g_stepDollar').value);
+
+        if (isNaN(baseOunce) || isNaN(stepOunce) || isNaN(baseDollar) || isNaN(stepDollar)) return;
+
+        let ounces = [];
+        let dollars = [];
+        for(let i = -5; i <= 5; i++) {
+            ounces.push(baseOunce + (i * stepOunce));
+            dollars.push(baseDollar + (i * stepDollar));
+        }
+
+        // تابع محاسبه قیمت طلا (1 گرم 18 عیار)
+        const calcGold = (o, d) => ((o * d) / OUNCE_TO_GRAM_GOLD) * GOLD_KARAT_FACTOR;
+
+        let minPrice = calcGold(ounces[0], dollars[0]);
+        let maxPrice = calcGold(ounces[ounces.length-1], dollars[dollars.length-1]);
+
+        let html = '<table><thead><tr><th>انس 👇 / دلار 👈</th>';
+        dollars.forEach(d => html += `<th>${formatNumber(d)}</th>`);
+        html += '</tr></thead><tbody>';
+
+        ounces.forEach(o => {
+            html += `<tr><td class="row-header">${o} $</td>`;
+            dollars.forEach(d => {
+                let price = calcGold(o, d);
+                let colorClass = getColorClass(price, minPrice, maxPrice);
+                html += `<td class="result-cell ${colorClass}" title="قیمت دقیق: ${formatNumber(price)} تومان">${formatMillion(price)}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        document.getElementById('goldTableContainer').innerHTML = html;
+    }
+
+    // ==================== منطق محاسبات نقره ====================
+    // ضریب تبدیل انس به کیلوگرم
+    const KG_FACTOR = 32.1507466; 
+
+    function generateSilverTable() {
+        const baseOunce = parseFloat(document.getElementById('s_baseOunce').value);
+        const stepOunce = parseFloat(document.getElementById('s_stepOunce').value);
+        const baseDollar = parseFloat(document.getElementById('s_baseDollar').value);
+        const stepDollar = parseFloat(document.getElementById('s_stepDollar').value);
+
+        if (isNaN(baseOunce) || isNaN(stepOunce) || isNaN(baseDollar) || isNaN(stepDollar)) return;
+
+        let ounces = [];
+        let dollars = [];
+        for(let i = -5; i <= 5; i++) {
+            ounces.push(baseOunce + (i * stepOunce));
+            dollars.push(baseDollar + (i * stepDollar));
+        }
+
+        // تابع محاسبه قیمت نقره (شمش 1 کیلوگرم)
+        // فرمول: (قیمت انس * ضریب تبدیل به کیلو) * قیمت دلار
+        const calcSilver = (o, d) => (o * KG_FACTOR) * d;
+
+        let minPrice = calcSilver(ounces[0], dollars[0]);
+        let maxPrice = calcSilver(ounces[ounces.length-1], dollars[dollars.length-1]);
+
+        let html = '<table><thead><tr><th>انس 👇 / دلار 👈</th>';
+        dollars.forEach(d => html += `<th>${formatNumber(d)}</th>`);
+        html += '</tr></thead><tbody>';
+
+        ounces.forEach(o => {
+            html += `<tr><td class="row-header">${o} $</td>`;
+            dollars.forEach(d => {
+                let price = calcSilver(o, d);
+                let colorClass = getColorClass(price, minPrice, maxPrice);
+                html += `<td class="result-cell ${colorClass}" title="قیمت دقیق: ${formatNumber(price)} تومان">${formatMillion(price)}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        document.getElementById('silverTableContainer').innerHTML = html;
+    }
+
+    // اجرای اولیه
+    window.onload = function() {
+        generateGoldTable();
+        generateSilverTable();
+    };
+</script>
+
+</body>
+</html>
